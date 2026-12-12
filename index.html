@@ -2,218 +2,267 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RECTORIYM</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:100%;max-width:390px;background:#151515;border:1px solid #292929;border-radius:20px;padding:28px}
-h1{text-align:center;letter-spacing:3px;margin-bottom:5px}
-.sub{text-align:center;color:#888;margin-bottom:28px}
-label{display:block;color:#bbb;margin:15px 0 7px}
-input,button,select{width:100%;padding:14px;border-radius:10px;font-size:16px}
-input,select{background:#090909;color:white;border:1px solid #393939}
-button{background:white;color:black;border:0;font-weight:bold;margin-top:16px;cursor:pointer}
-button.secondary{background:#292929;color:white}
-button:disabled{opacity:.5}
-#message{color:#ff7777;text-align:center;margin-top:15px;font-size:14px}
-#account{display:none;text-align:center}
-#recaptcha-container{margin-top:15px}
-.small{color:#888;font-size:12px;text-align:center;margin-top:20px}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#login{max-width:390px;margin:12vh auto;padding:25px;background:#151515;border:1px solid #292929;border-radius:20px}
+h1{text-align:center;letter-spacing:3px}
+.sub{text-align:center;color:#888;margin-bottom:25px}
+input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #393939;border-radius:10px;margin:8px 0}
+.mainbtn{width:100%;padding:14px;background:white;color:black;border:0;border-radius:10px;font-weight:bold;margin-top:12px}
+#message{font-size:13px;text-align:center;margin-top:12px;color:#ff8888}
+#app{max-width:650px;margin:auto;min-height:100vh;background:#101010;position:relative;padding-bottom:75px}
+header{padding:22px;border-bottom:1px solid #292929;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;letter-spacing:2px}
+#search{width:calc(100% - 32px);margin:16px}
+.chat{display:flex;align-items:center;padding:15px 17px;border-bottom:1px solid #242424;gap:13px;cursor:pointer}
+.avatar{width:48px;height:48px;border-radius:50%;background:#303030;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.chatinfo{flex:1;min-width:0}
+.chatinfo strong{display:block;margin-bottom:6px}
+.preview{color:#888;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{color:#777;font-size:11px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;background:#171717;border-top:1px solid #333;display:flex;justify-content:space-around;padding:14px 5px}
+nav button{background:none;border:0;color:#999;font-size:13px}
+nav button.active{color:white}
+#conversation{min-height:75vh;display:flex;flex-direction:column}
+.back{background:none;border:0;color:white;font-size:16px}
+.messages{flex:1;padding:20px;display:flex;flex-direction:column;gap:12px}
+.bubble{padding:12px 15px;border-radius:15px;background:#292929;max-width:80%;align-self:flex-start}
+.bubble.mine{background:#eee;color:#111;align-self:flex-end}
+.sendrow{display:flex;padding:12px;gap:8px}
+.sendrow input{margin:0}
+.sendrow button{background:white;border:0;border-radius:10px;padding:0 16px}
+.profile{padding:30px;text-align:center}
+.profile .avatar{margin:auto;width:80px;height:80px}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>RECTORIYM</h1>
-  <div class="sub">Connect the World.</div>
 
-  <select id="language" onchange="setLanguage()">
-    <option value="en">English</option>
-    <option value="ru">Русский</option>
-  </select>
-
-  <section id="login">
-    <h2 id="heading">Sign in with phone</h2>
-
-    <label id="phoneLabel">Phone number</label>
-    <input id="phone" type="tel" value="+7" placeholder="+79991234567">
-
-    <button id="sendButton" onclick="sendCode()">Send SMS code</button>
-
-    <div id="recaptcha-container"></div>
-
-    <div id="codeArea" style="display:none">
-      <label id="codeLabel">SMS code</label>
-      <input id="code" type="text" inputmode="numeric" placeholder="123456">
-      <button onclick="verifyCode()" id="verifyButton">Confirm code</button>
-    </div>
-
-    <div id="message"></div>
-  </section>
-
-  <section id="account">
-    <h2 id="welcome">Welcome!</h2>
-    <p id="userPhone"></p>
-    <button class="secondary" onclick="logout()" id="logoutButton">Log out</button>
-  </section>
-
-  <div class="small">RECTORIYM • 2026</div>
+<section id="login">
+<h1>RECTORIYM</h1>
+<div class="sub">Connect the World.</div>
+<select id="language" onchange="setLanguage()" style="width:100%;padding:12px;background:#090909;color:white;border-radius:10px">
+<option value="en">English</option>
+<option value="ru">Русский</option>
+</select>
+<h3 id="heading">Sign in with phone</h3>
+<input id="phone" type="tel" value="+7" placeholder="+79991234567">
+<button class="mainbtn" id="sendButton" onclick="sendCode()">Send SMS code</button>
+<div id="recaptcha-container"></div>
+<div id="codeArea" class="hidden">
+<input id="code" inputmode="numeric" placeholder="SMS code">
+<button class="mainbtn" onclick="verifyCode()" id="verifyButton">Confirm code</button>
 </div>
+<div id="message"></div>
+</section>
+
+<section id="app" class="hidden">
+<header>
+<h2>RECTORIYM</h2>
+<span id="topLabel">Chats</span>
+</header>
+
+<section id="chatsPage">
+<input id="search" placeholder="Search chats..." oninput="searchChats()">
+<div id="chatList"></div>
+</section>
+
+<section id="conversation" class="hidden">
+<header>
+<button class="back" onclick="showChats()">← Back</button>
+<strong id="chatTitle">Chat</strong>
+</header>
+<div class="messages" id="messages"></div>
+<div class="sendrow">
+<input id="messageInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendDemoMessage()">
+<button onclick="sendDemoMessage()">➤</button>
+</div>
+</section>
+
+<section id="contactsPage" class="hidden">
+<div class="profile">
+<h2 id="contactsTitle">Contacts</h2>
+<p style="color:#888">Your contacts will appear here.</p>
+</div>
+</section>
+
+<section id="profilePage" class="hidden">
+<div class="profile">
+<div class="avatar">👤</div>
+<h2>RECTORIYM</h2>
+<p id="profilePhone" style="color:#999"></p>
+<button class="mainbtn" onclick="logout()" id="logoutButton">Log out</button>
+</div>
+</section>
+
+<nav>
+<button class="active" onclick="tab('chatsPage',this)">💬 <span id="navChats">Chats</span></button>
+<button onclick="tab('contactsPage',this)">👥 <span id="navContacts">Contacts</span></button>
+<button onclick="tab('profilePage',this)">👤 <span id="navProfile">Profile</span></button>
+</nav>
+</section>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth,
-  signInWithPhoneNumber,
-  RecaptchaVerifier,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithPhoneNumber,RecaptchaVerifier,onAuthStateChanged,signOut}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBdexSmu-xhUlH3cIYqybhaQdhBvSoOryg",
-  authDomain: "rectoriym-cd8f2.firebaseapp.com",
-  projectId: "rectoriym-cd8f2",
-  storageBucket: "rectoriym-cd8f2.firebasestorage.app",
-  messagingSenderId: "951209661302",
-  appId: "1:951209661302:web:687f8d6fad21b9489de057",
-  measurementId: "G-PC13KXDQBH"
+const firebaseConfig={
+apiKey:"AIzaSyBdexSmu-xHlH3cIYqybhaQdhBvSoOryg",
+authDomain:"rectoriym-cd8f2.firebaseapp.com",
+projectId:"rectoriym-cd8f2",
+storageBucket:"rectoriym-cd8f2.firebasestorage.app",
+messagingSenderId:"951209661302",
+appId:"1:951209661302:web:687f8d6fad21b9489de057",
+measurementId:"G-PC13KXDQBH"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+let confirmation=null,verifier=null,currentChat="";
+let language="en";
 
-let confirmationResult = null;
-let verifier = null;
+const demoChats=[
+{id:"alex",name:"Alex",avatar:"👨",preview:"Hello!"},
+{id:"anna",name:"Anna",avatar:"👩",preview:"How are you?"},
+{id:"team",name:"RECTORIYM Team",avatar:"🌐",preview:"Welcome to RECTORIYM!"}
+];
 
-const translations = {
-  en: {
-    heading:"Sign in with phone",
-    phone:"Phone number",
-    send:"Send SMS code",
-    code:"SMS code",
-    verify:"Confirm code",
-    welcome:"Welcome!",
-    logout:"Log out",
-    sending:"Sending...",
-    sent:"Code sent! Enter the SMS code.",
-    success:"You are signed in!",
-    errors:"Something went wrong: ",
-    enterPhone:"Enter your phone number with country code.",
-    enterCode:"Enter the SMS code."
-  },
-  ru: {
-    heading:"Вход по номеру телефона",
-    phone:"Номер телефона",
-    send:"Отправить SMS-код",
-    code:"Код из SMS",
-    verify:"Подтвердить код",
-    welcome:"Добро пожаловать!",
-    logout:"Выйти",
-    sending:"Отправка...",
-    sent:"Код отправлен! Введите его из SMS.",
-    success:"Вы вошли!",
-    errors:"Произошла ошибка: ",
-    enterPhone:"Введите номер телефона с кодом страны.",
-    enterCode:"Введите SMS-код."
-  }
+const words={
+en:{heading:"Sign in with phone",send:"Send SMS code",verify:"Confirm code",chats:"Chats",contacts:"Contacts",profile:"Profile",search:"Search chats...",back:"← Back",write:"Write a message...",logout:"Log out",sent:"SMS sent. Enter your code.",error:"Error: ",empty:"No chats found."},
+ru:{heading:"Вход по номеру телефона",send:"Получить SMS",verify:"Подтвердить код",chats:"Чаты",contacts:"Контакты",profile:"Профиль",search:"Поиск чатов...",back:"← Назад",write:"Написать сообщение...",logout:"Выйти",sent:"SMS отправлено. Введите код.",error:"Ошибка: ",empty:"Чаты не найдены."}
 };
 
-let language = "en";
-
-window.setLanguage = function() {
-  language = document.getElementById("language").value;
-  const t = translations[language];
-  document.getElementById("heading").textContent = t.heading;
-  document.getElementById("phoneLabel").textContent = t.phone;
-  document.getElementById("sendButton").textContent = t.send;
-  document.getElementById("codeLabel").textContent = t.code;
-  document.getElementById("verifyButton").textContent = t.verify;
-  document.getElementById("welcome").textContent = t.welcome;
-  document.getElementById("logoutButton").textContent = t.logout;
+window.setLanguage=()=>{
+language=document.getElementById("language").value;
+const t=words[language];
+document.getElementById("heading").textContent=t.heading;
+document.getElementById("sendButton").textContent=t.send;
+document.getElementById("verifyButton").textContent=t.verify;
+document.getElementById("search").placeholder=t.search;
+document.getElementById("messageInput").placeholder=t.write;
+document.getElementById("logoutButton").textContent=t.logout;
+document.getElementById("navChats").textContent=t.chats;
+document.getElementById("navContacts").textContent=t.contacts;
+document.getElementById("navProfile").textContent=t.profile;
+document.getElementById("topLabel").textContent=t.chats;
+renderChats();
 };
 
-function showMessage(message, error=false) {
-  const el = document.getElementById("message");
-  el.textContent = message;
-  el.style.color = error ? "#ff7777" : "#8ee59a";
+function status(msg,error=true){
+const el=document.getElementById("message");
+el.textContent=msg;
+el.style.color=error?"#ff8888":"#8ee59a";
 }
 
-window.sendCode = async function() {
-  const phone = document.getElementById("phone").value.trim();
-  const t = translations[language];
-
-  if (!phone.startsWith("+") || phone.length < 8) {
-    showMessage(t.enterPhone, true);
-    return;
-  }
-
-  const button = document.getElementById("sendButton");
-  button.disabled = true;
-  button.textContent = t.sending;
-
-  try {
-    if (verifier) {
-      verifier.clear();
-      verifier = null;
-    }
-
-    document.getElementById("recaptcha-container").innerHTML = "";
-
-    verifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-      size: "normal"
-    });
-
-    confirmationResult = await signInWithPhoneNumber(auth, phone, verifier);
-
-    document.getElementById("codeArea").style.display = "block";
-    showMessage(t.sent);
-  } catch (error) {
-    showMessage(t.errors + error.message, true);
-    if (verifier) {
-      verifier.clear();
-      verifier = null;
-    }
-  } finally {
-    button.disabled = false;
-    button.textContent = t.send;
-  }
+window.sendCode=async()=>{
+const phone=document.getElementById("phone").value.trim();
+if(!phone.startsWith("+"))return status("Use international format, e.g. +7...");
+const btn=document.getElementById("sendButton");
+btn.disabled=true;
+try{
+if(verifier){verifier.clear();verifier=null;}
+document.getElementById("recaptcha-container").innerHTML="";
+verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+confirmation=await signInWithPhoneNumber(auth,phone,verifier);
+document.getElementById("codeArea").classList.remove("hidden");
+status(words[language].sent,false);
+}catch(e){
+status(words[language].error+e.message);
+if(verifier){verifier.clear();verifier=null;}
+}finally{btn.disabled=false;}
 };
 
-window.verifyCode = async function() {
-  const code = document.getElementById("code").value.trim();
-  const t = translations[language];
-
-  if (!code) {
-    showMessage(t.enterCode, true);
-    return;
-  }
-
-  try {
-    if (!confirmationResult) {
-      showMessage(t.enterCode, true);
-      return;
-    }
-    await confirmationResult.confirm(code);
-    showMessage(t.success);
-  } catch (error) {
-    showMessage(t.errors + error.message, true);
-  }
+window.verifyCode=async()=>{
+try{
+if(!confirmation)return status("Request an SMS code first.");
+await confirmation.confirm(document.getElementById("code").value.trim());
+}catch(e){status(words[language].error+e.message);}
 };
 
-window.logout = async function() {
-  await signOut(auth);
-};
-
-onAuthStateChanged(auth, user => {
-  document.getElementById("login").style.display = user ? "none" : "block";
-  document.getElementById("account").style.display = user ? "block" : "none";
-  if (user) {
-    document.getElementById("userPhone").textContent = user.phoneNumber || "";
-  }
+onAuthStateChanged(auth,user=>{
+document.getElementById("login").classList.toggle("hidden",!!user);
+document.getElementById("app").classList.toggle("hidden",!user);
+if(user){
+document.getElementById("profilePhone").textContent=user.phoneNumber||"";
+showChats();
+}
 });
+
+function renderChats(filter=""){
+const list=document.getElementById("chatList");
+list.innerHTML="";
+const matches=demoChats.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()));
+if(!matches.length){list.textContent=words[language].empty;return;}
+matches.forEach(c=>{
+const item=document.createElement("div");
+item.className="chat";
+item.innerHTML=`<div class="avatar">${c.avatar}</div><div class="chatinfo"><strong></strong><div class="preview"></div></div><div class="time"> </div>`;
+item.querySelector("strong").textContent=c.name;
+item.querySelector(".preview").textContent=c.preview;
+item.onclick=()=>openChat(c.id);
+list.appendChild(item);
+});
+}
+
+window.searchChats=()=>renderChats(document.getElementById("search").value);
+
+window.tab=(page,button)=>{
+document.getElementById("chatsPage").classList.add("hidden");
+document.getElementById("conversation").classList.add("hidden");
+document.getElementById("contactsPage").classList.add("hidden");
+document.getElementById("profilePage").classList.add("hidden");
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+};
+
+window.showChats=()=>{
+document.getElementById("conversation").classList.add("hidden");
+document.getElementById("chatsPage").classList.remove("hidden");
+};
+
+window.openChat=id=>{
+currentChat=id;
+const chat=demoChats.find(c=>c.id===id);
+document.getElementById("chatTitle").textContent=chat.name;
+document.getElementById("chatsPage").classList.add("hidden");
+document.getElementById("conversation").classList.remove("hidden");
+const messages=document.getElementById("messages");
+messages.innerHTML="";
+const bubble=document.createElement("div");
+bubble.className="bubble";
+bubble.textContent=chat.preview;
+messages.appendChild(bubble);
+};
+
+window.sendDemoMessage=()=>{
+const input=document.getElementById("messageInput");
+const value=input.value.trim();
+if(!value)return;
+const bubble=document.createElement("div");
+bubble.className="bubble mine";
+bubble.textContent=value;
+document.getElementById("messages").appendChild(bubble);
+input.value="";
+};
+
+window.logout=()=>signOut(auth);
+
+function showChats(){
+document.getElementById("chatsPage").classList.remove("hidden");
+document.getElementById("conversation").classList.add("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.querySelector("nav button").classList.add("active");
+}
 
 window.setLanguage();
 </script>
 </body>
 </html>
+
