@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECTORIYM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:390px;background:#151515;border:1px solid #292929;border-radius:20px;padding:28px}
+h1{text-align:center;letter-spacing:3px;margin-bottom:5px}
+.sub{text-align:center;color:#888;margin-bottom:28px}
+label{display:block;color:#bbb;margin:15px 0 7px}
+input,button,select{width:100%;padding:14px;border-radius:10px;font-size:16px}
+input,select{background:#090909;color:white;border:1px solid #393939}
+button{background:white;color:black;border:0;font-weight:bold;margin-top:16px;cursor:pointer}
+button.secondary{background:#292929;color:white}
+button:disabled{opacity:.5}
+#message{color:#ff7777;text-align:center;margin-top:15px;font-size:14px}
+#account{display:none;text-align:center}
+#recaptcha-container{margin-top:15px}
+.small{color:#888;font-size:12px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>RECTORIYM</h1>
+  <div class="sub">Connect the World.</div>
+
+  <select id="language" onchange="setLanguage()">
+    <option value="en">English</option>
+    <option value="ru">Русский</option>
+  </select>
+
+  <section id="login">
+    <h2 id="heading">Sign in with phone</h2>
+
+    <label id="phoneLabel">Phone number</label>
+    <input id="phone" type="tel" value="+7" placeholder="+79991234567">
+
+    <button id="sendButton" onclick="sendCode()">Send SMS code</button>
+
+    <div id="recaptcha-container"></div>
+
+    <div id="codeArea" style="display:none">
+      <label id="codeLabel">SMS code</label>
+      <input id="code" type="text" inputmode="numeric" placeholder="123456">
+      <button onclick="verifyCode()" id="verifyButton">Confirm code</button>
+    </div>
+
+    <div id="message"></div>
+  </section>
+
+  <section id="account">
+    <h2 id="welcome">Welcome!</h2>
+    <p id="userPhone"></p>
+    <button class="secondary" onclick="logout()" id="logoutButton">Log out</button>
+  </section>
+
+  <div class="small">RECTORIYM • 2026</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  signInWithPhoneNumber,
+  RecaptchaVerifier,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBdexSmu-xhUlH3cIYqybhaQdhBvSoOryg",
+  authDomain: "rectoriym-cd8f2.firebaseapp.com",
+  projectId: "rectoriym-cd8f2",
+  storageBucket: "rectoriym-cd8f2.firebasestorage.app",
+  messagingSenderId: "951209661302",
+  appId: "1:951209661302:web:687f8d6fad21b9489de057",
+  measurementId: "G-PC13KXDQBH"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let confirmationResult = null;
+let verifier = null;
+
+const translations = {
+  en: {
+    heading:"Sign in with phone",
+    phone:"Phone number",
+    send:"Send SMS code",
+    code:"SMS code",
+    verify:"Confirm code",
+    welcome:"Welcome!",
+    logout:"Log out",
+    sending:"Sending...",
+    sent:"Code sent! Enter the SMS code.",
+    success:"You are signed in!",
+    errors:"Something went wrong: ",
+    enterPhone:"Enter your phone number with country code.",
+    enterCode:"Enter the SMS code."
+  },
+  ru: {
+    heading:"Вход по номеру телефона",
+    phone:"Номер телефона",
+    send:"Отправить SMS-код",
+    code:"Код из SMS",
+    verify:"Подтвердить код",
+    welcome:"Добро пожаловать!",
+    logout:"Выйти",
+    sending:"Отправка...",
+    sent:"Код отправлен! Введите его из SMS.",
+    success:"Вы вошли!",
+    errors:"Произошла ошибка: ",
+    enterPhone:"Введите номер телефона с кодом страны.",
+    enterCode:"Введите SMS-код."
+  }
+};
+
+let language = "en";
+
+window.setLanguage = function() {
+  language = document.getElementById("language").value;
+  const t = translations[language];
+  document.getElementById("heading").textContent = t.heading;
+  document.getElementById("phoneLabel").textContent = t.phone;
+  document.getElementById("sendButton").textContent = t.send;
+  document.getElementById("codeLabel").textContent = t.code;
+  document.getElementById("verifyButton").textContent = t.verify;
+  document.getElementById("welcome").textContent = t.welcome;
+  document.getElementById("logoutButton").textContent = t.logout;
+};
+
+function showMessage(message, error=false) {
+  const el = document.getElementById("message");
+  el.textContent = message;
+  el.style.color = error ? "#ff7777" : "#8ee59a";
+}
+
+window.sendCode = async function() {
+  const phone = document.getElementById("phone").value.trim();
+  const t = translations[language];
+
+  if (!phone.startsWith("+") || phone.length < 8) {
+    showMessage(t.enterPhone, true);
+    return;
+  }
+
+  const button = document.getElementById("sendButton");
+  button.disabled = true;
+  button.textContent = t.sending;
+
+  try {
+    if (verifier) {
+      verifier.clear();
+      verifier = null;
+    }
+
+    document.getElementById("recaptcha-container").innerHTML = "";
+
+    verifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+      size: "normal"
+    });
+
+    confirmationResult = await signInWithPhoneNumber(auth, phone, verifier);
+
+    document.getElementById("codeArea").style.display = "block";
+    showMessage(t.sent);
+  } catch (error) {
+    showMessage(t.errors + error.message, true);
+    if (verifier) {
+      verifier.clear();
+      verifier = null;
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = t.send;
+  }
+};
+
+window.verifyCode = async function() {
+  const code = document.getElementById("code").value.trim();
+  const t = translations[language];
+
+  if (!code) {
+    showMessage(t.enterCode, true);
+    return;
+  }
+
+  try {
+    if (!confirmationResult) {
+      showMessage(t.enterCode, true);
+      return;
+    }
+    await confirmationResult.confirm(code);
+    showMessage(t.success);
+  } catch (error) {
+    showMessage(t.errors + error.message, true);
+  }
+};
+
+window.logout = async function() {
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, user => {
+  document.getElementById("login").style.display = user ? "none" : "block";
+  document.getElementById("account").style.display = user ? "block" : "none";
+  if (user) {
+    document.getElementById("userPhone").textContent = user.phoneNumber || "";
+  }
+});
+
+window.setLanguage();
+</script>
+</body>
+</html>
